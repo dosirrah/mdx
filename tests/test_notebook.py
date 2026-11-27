@@ -135,7 +135,7 @@ def test_basic_label_resolution(temp_notebook_file, file_extension):
     temp_file = temp_notebook_file.replace(".ipynb", file_extension)  # Adjust filename for test type
     processed_file = temp_file.replace(file_extension, f"_processed{file_extension}")
 
-    markdown_cells = ["This is problem @prob:one.\nSee #prob:one for reference."]
+    markdown_cells = ["This is problem {#prob:one}.\nSee #prob:one for reference."]
 
     print(f"2 test_basic_label_reslution: temp_notebook_file={temp_file}")
     write_test_notebook(temp_file, markdown_cells)
@@ -154,7 +154,7 @@ def test_global_enumeration(temp_notebook_file, file_extension):
     temp_file = temp_notebook_file.replace(".ipynb", file_extension)  # Adjust filename for test type
     processed_file = temp_file.replace(file_extension, f"_processed{file_extension}")
 
-    markdown_cells = ["First label: @alpha\nAnother reference: #alpha"]
+    markdown_cells = ["First label: {#alpha}\nAnother reference: #alpha"]
     
     write_test_notebook(temp_file, markdown_cells)
     process_notebook(temp_file, processed_file)
@@ -171,7 +171,7 @@ def test_named_enumeration(temp_notebook_file, file_extension):
     temp_notebook_file = temp_notebook_file.replace(".ipynb", file_extension)  
     processed_file = temp_notebook_file.replace(file_extension, f"_processed{file_extension}")
 
-    markdown_cells = ["First problem: @prob:first\nFirst figure: @fig:first\nSee #prob:first and #fig:first"]
+    markdown_cells = ["First problem: {#prob:first}\nFirst figure: {#fig:first}\nSee #prob:first and #fig:first"]
     
     write_test_notebook(temp_notebook_file, markdown_cells)
     process_notebook(temp_notebook_file, processed_file)
@@ -199,7 +199,7 @@ def test_later_referenced_labels(temp_notebook_file, file_extension):
     """Ensure labels can be referenced before they are defined (two-pass)."""
     temp_notebook_file = temp_notebook_file.replace(".ipynb", file_extension)  
     processed_file = temp_notebook_file.replace(file_extension, f"_processed{file_extension}")
-    markdown_cells = ["Reference to #topic:intro.\nLater, the label is defined: @topic:intro."]
+    markdown_cells = ["Reference to #topic:intro.\nLater, the label is defined: {#topic:intro}."]
     
     write_test_notebook(temp_notebook_file, markdown_cells)
     process_notebook(temp_notebook_file, processed_file)
@@ -215,7 +215,7 @@ def test_multiple_references_to_same_label(temp_notebook_file, file_extension):
     """Ensure multiple references to the same label resolve correctly."""
     temp_notebook_file = temp_notebook_file.replace(".ipynb", file_extension)  
     processed_file = temp_notebook_file.replace(file_extension, f"_processed{file_extension}")
-    markdown_cells = ["@step:one\nNow referring back to #step:one and again #step:one."]
+    markdown_cells = ["{#step:one}\nNow referring back to #step:one and again #step:one."]
     
     write_test_notebook(temp_notebook_file, markdown_cells)
     process_notebook(temp_notebook_file, processed_file)
@@ -235,8 +235,8 @@ def test_multiple_labels_in_table(temp_notebook_file, file_extension):
       [
         "| x       | y            | References    |\n",
         "|---------|--------------|---------------|\n",
-        "| @a:x    | @a:y         | #a:x, #a:y    |\n",
-        "| @a:x2   | Compute int. | #a:x, #a:x2   |"
+        "| {#a:x}  | {#a:y}       | #a:x, #a:y    |\n",
+        "| {#a:x2} | Compute int. | #a:x, #a:x2   |"
       ]
     ]
 
@@ -265,7 +265,7 @@ def test_reference_on_last_line(temp_notebook_file, file_extension):
     processed_file = temp_notebook_file.replace(file_extension, f"_processed{file_extension}")
     markdown_cells = [
         [
-            "**Problem @XIII5**  (15 points) You are given a **PySpark DataFrame**.\n",
+            "**Problem {#XIII5}**  (15 points) You are given a **PySpark DataFrame**.\n",
             "(continuation of Problem #XIII5)"
         ]
     ]
@@ -290,14 +290,14 @@ def test_jupyter_notebook_multiple_markdown_cells(temp_notebook_file, file_exten
     processed_file = temp_notebook_file.replace(file_extension, f"_processed{file_extension}")
     markdown_cells = [
         [
-            "### Section @sec:one\n",
+            "### Section {#sec:one}\n",
             "Content for section 1."
         ],
         [
             "See #sec:one for reference."
         ],
         [
-            "### Section @sec:two\n",
+            "### Section {#sec:two}\n",
             "Content for section 2.\n",
             "Referencing both #sec:one and #sec:two."
         ]

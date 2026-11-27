@@ -1,6 +1,6 @@
 [project]
 name = "mdxrp"
-version = "0.1.4"
+version = "0.2.0"
 description = "Markdown preprocessor for reproducible documents"
 authors = [{name = "David Harrison"}]
 license = {text = "MIT"}

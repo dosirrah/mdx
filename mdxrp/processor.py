@@ -1,11 +1,15 @@
 #!/usr/bin/env python
 """This modules contains tools for preprocessing markdown files. This preprocessor adds
-   support for references and labels.   See READE.md in this directory for details."""
+   support for references and labels.   See README.md in this directory for details."""
 
 import re
 import os
 import json
 import sys
+
+# A label declaration: {#label} (global enumeration) or {#group:label} (named enumeration).
+# Same form as jupyterlab-mdx: each part starts with a letter or digit.
+LABEL_RX = re.compile(r"\{#([A-Za-z0-9][A-Za-z0-9_]*)(?::([A-Za-z0-9][A-Za-z0-9_]*))?\}")
 
 class UndefinedReferenceError(KeyError):
     """Custom exception for undefined references in the Markdown file."""
@@ -35,39 +39,33 @@ class MarkdownProcessor:
         """
         for markdown_text in markdown_lines:
 
-            # Find all @group:label patterns
-            for match in re.finditer(r"@([a-zA-Z0-9_]+):([a-zA-Z0-9_]+)", markdown_text):
+            # Find all {#label} and {#group:label} declarations, in order of appearance
+            for match in LABEL_RX.finditer(markdown_text):
                 group, label = match.groups()
-                label_key = f"{group}:{label}"
-                if label_key not in self.label_map:
-                    if group not in self.group_counters:
-                        self.group_counters[group] = 1
-                    self.label_map[label_key] = str(self.group_counters[group])
-                    self.group_counters[group] += 1
-
-            # Find all global @label patterns (not part of group:label)
-            for match in re.finditer(r"@([a-zA-Z0-9_]+)(?!:[a-zA-Z0-9_])\b", markdown_text):
-                label = match.group(1)
-                if label not in self.label_map:
-                    self.label_map[label] = str(self.global_counter)
-                    self.global_counter += 1
+                if label is not None:
+                    label_key = f"{group}:{label}"
+                    if label_key not in self.label_map:
+                        if group not in self.group_counters:
+                            self.group_counters[group] = 1
+                        self.label_map[label_key] = str(self.group_counters[group])
+                        self.group_counters[group] += 1
+                else:
+                    label = group
+                    if label not in self.label_map:
+                        self.label_map[label] = str(self.global_counter)
+                        self.global_counter += 1
 
     def replace(self, markdown_lines):
         """
-        Second pass: Replaces both label declarations (@label, @group:label)
+        Second pass: Replaces both label declarations ({#label}, {#group:label})
         and references (#label, #group:label) using self.label_map.
         Returns modified lines with numbered references and labels.
         """
 
-        def replace_grouped_label(match):
+        def replace_label(match):
             group, label = match.groups()
-            label_key = f"{group}:{label}"
+            label_key = f"{group}:{label}" if label is not None else group
             label_number = self.label_map.get(label_key, match.group(0))
-            return label_number.ljust(len(match.group(0))) if inside_table else label_number
-
-        def replace_global_label(match):
-            label = match.group(1)
-            label_number = self.label_map.get(label, match.group(0))
             return label_number.ljust(len(match.group(0))) if inside_table else label_number
 
         def replace_reference(match):
@@ -108,9 +106,7 @@ class MarkdownProcessor:
             inside_table = re.match(r"^\s*\|.*\S.*\|\s*$", markdown_text) is not None
 
             # Replace label declarations
-            markdown_text = re.sub(r"@([a-zA-Z0-9_]+):([a-zA-Z0-9_]+)",
-                                   replace_grouped_label, markdown_text)
-            markdown_text = re.sub(r"@([a-zA-Z0-9_]+)", replace_global_label, markdown_text)
+            markdown_text = LABEL_RX.sub(replace_label, markdown_text)
 
             # Replace references
             markdown_text = re.sub(r"(?<!^)#(\w+):(\w+)|(?<!^)#(\w+)",

@@ -47,7 +47,7 @@ def strip_leading_comment(lines):
 
 def test_basic_label_resolution(temp_mdx_file):
     """Test that labels are correctly assigned and referenced."""
-    content = """This is problem @prob:one.
+    content = """This is problem {#prob:one}.
 See #prob:one for reference.
 """
     
@@ -68,7 +68,7 @@ See 1 for reference.
 
 def test_global_enumeration(temp_mdx_file):
     """Test global enumeration when no named enumeration is used."""
-    content = """First label: @alpha
+    content = """First label: {#alpha}
 Another reference: #alpha"""
     
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -87,8 +87,8 @@ Another reference: 1"""
 
 def test_named_enumeration(temp_mdx_file):
     """Test that separate enumerations are assigned different sequences."""
-    content = """First problem: @prob:first
-First figure: @fig:first
+    content = """First problem: {#prob:first}
+First figure: {#fig:first}
 See #prob:first and #fig:first"""
     
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -107,11 +107,11 @@ See 1 and 1"""
         assert "".join(output_lines).strip() == expected_output
 
 def test_mixed_enumeration(temp_mdx_file):
-    content = """First problem: @prob:first
-First figure: @fig:first
+    content = """First problem: {#prob:first}
+First figure: {#fig:first}
 See #prob:first and #fig:first
 
-## @intro Intro"""
+## {#intro} Intro"""
     
     base_name, ext = os.path.splitext(temp_mdx_file)
     output_file = f"{base_name}.md"
@@ -146,9 +146,9 @@ def test_undefined_reference(temp_mdx_file):
 def test_markdown_table_preserves_spacing(temp_mdx_file):
     """Ensure references in a Markdown table do not disrupt formatting."""
     content = """
-| Label     | Reference |
-|-----------|-----------|
-| @tbl:test | #tbl:test |
+| Label       | Reference |
+|-------------|-----------|
+| {#tbl:test} | #tbl:test |
 """
 
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -158,9 +158,9 @@ def test_markdown_table_preserves_spacing(temp_mdx_file):
     process_mdx_file(temp_mdx_file, output_file)
     
     expected_output = """
-| Label     | Reference |
-|-----------|-----------|
-| 1         | 1         |
+| Label       | Reference |
+|-------------|-----------|
+| 1           | 1         |
 """
     
     with open(output_file, "r", encoding="utf-8") as f:
@@ -172,7 +172,7 @@ def test_later_referenced_labels(temp_mdx_file):
     """Ensure labels can be referenced before they are defined (two-pass)."""
 
     content = """Reference to #topic:intro.
-Later, the label is defined: @topic:intro."""
+Later, the label is defined: {#topic:intro}."""
     
     base_name, ext = os.path.splitext(temp_mdx_file)
     output_file = f"{base_name}.md"
@@ -188,7 +188,7 @@ Later, the label is defined: 1."""
 
 def test_multiple_references_to_same_label(temp_mdx_file):
     """Ensure multiple references to the same label resolve correctly."""
-    content = """@step:one
+    content = """{#step:one}
 Now referring back to #step:one and again #step:one."""
     
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -207,7 +207,7 @@ Now referring back to 1 and again 1."""
 
 def test_multiple_references_single_line(temp_mdx_file):
     """Test that multiple references on the same line are correctly replaced."""
-    content = """This is problem @prob:one and @prob:two.
+    content = """This is problem {#prob:one} and {#prob:two}.
 See #prob:one and #prob:two for reference.
 """
 
@@ -228,10 +228,10 @@ See 1 and 2 for reference.
 def test_multiple_references_in_table(temp_mdx_file):
     """Test that multiple references within the same table row are correctly replaced while maintaining alignment."""
     content = """
-| Problem    | Description      | References            |
-|------------|------------------|-----------------------|
-| @prob:one  | Solve for X      | #prob:one, #prob:two  |
-| @prob:two  | Compute integral | #prob:two, #prob:one  |
+| Problem      | Description      | References            |
+|--------------|------------------|-----------------------|
+| {#prob:one}  | Solve for X      | #prob:one, #prob:two  |
+| {#prob:two}  | Compute integral | #prob:two, #prob:one  |
 """
 
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -240,10 +240,10 @@ def test_multiple_references_in_table(temp_mdx_file):
     process_mdx_file(temp_mdx_file, output_file)
 
     expected_output = """
-| Problem    | Description      | References            |
-|------------|------------------|-----------------------|
-| 1          | Solve for X      | 1        , 2          |
-| 2          | Compute integral | 2        , 1          |
+| Problem      | Description      | References            |
+|--------------|------------------|-----------------------|
+| 1            | Solve for X      | 1        , 2          |
+| 2            | Compute integral | 2        , 1          |
 """
 
     with open(output_file, "r", encoding="utf-8") as f:
@@ -256,8 +256,8 @@ def test_multiple_labels_in_table(temp_mdx_file):
     content = """
 | x          | y                | References     |
 |------------|------------------|----------------|
-| @a:x       | @a:y             | #a:x, #a:y     |
-| @a:x2      | Compute integral | #a:x, #a:x2    |
+| {#a:x}     | {#a:y}           | #a:x, #a:y     |
+| {#a:x2}    | Compute integral | #a:x, #a:x2    |
 """
 
     base_name, ext = os.path.splitext(temp_mdx_file)
@@ -279,7 +279,7 @@ def test_multiple_labels_in_table(temp_mdx_file):
     
 def test_reference_on_last_line(temp_mdx_file):
     content = """
-**Problem @XIII5**  (15 points) You are given a **PySpark DataFrame** containing sales transactions with the following schema:
+**Problem {#XIII5}**  (15 points) You are given a **PySpark DataFrame** containing sales transactions with the following schema:
 
 (continuation of Problem #XIII5)"""
 
@@ -297,3 +297,46 @@ def test_reference_on_last_line(temp_mdx_file):
         output_lines = strip_leading_comment(f.readlines())
         assert "".join(output_lines) == expected_output
     
+
+
+def run_mdx(temp_mdx_file, content):
+    """Process `content` as an .mdx file and return the generated Markdown."""
+    base_name, _ = os.path.splitext(temp_mdx_file)
+    output_file = f"{base_name}.md"
+    write_test_file(temp_mdx_file, content)
+    process_mdx_file(temp_mdx_file, output_file)
+    with open(output_file, "r", encoding="utf-8") as f:
+        return "".join(strip_leading_comment(f.readlines()))
+
+
+def test_at_sign_is_ordinary_text(temp_mdx_file):
+    """The old @label syntax is gone: @ is left alone, including in emails and handles."""
+    content = "Mail dave@olemiss.edu or @someone about @foo.\nProblem {#foo}: see #foo.\n"
+    expected_output = "Mail dave@olemiss.edu or @someone about @foo.\nProblem 1: see 1.\n"
+    assert run_mdx(temp_mdx_file, content) == expected_output
+
+
+def test_old_label_syntax_is_not_a_label(temp_mdx_file):
+    """A reference to a label written in the old @label form is undefined."""
+    with pytest.raises(UndefinedReferenceError):
+        run_mdx(temp_mdx_file, "Problem @old.\nSee #old.\n")
+
+
+def test_heading_label_at_start_and_end(temp_mdx_file):
+    """A label is replaced where it is written, at the start or the end of a heading."""
+    content = "## {#intro} Introduction\n\n## Methods {#methods}\n\nSee #intro and #methods.\n"
+    expected_output = "## 1 Introduction\n\n## Methods 2\n\nSee 1 and 2.\n"
+    assert run_mdx(temp_mdx_file, content) == expected_output
+
+
+def test_label_order_mixes_global_and_named(temp_mdx_file):
+    """Global and named labels on one line number independently, in order of appearance."""
+    content = "{#a} {#fig:x} {#b} {#fig:y}\nSee #b #fig:y #a #fig:x\n"
+    expected_output = "1 1 2 2\nSee 2 2 1 1\n"
+    assert run_mdx(temp_mdx_file, content) == expected_output
+
+
+def test_label_must_start_with_letter_or_digit(temp_mdx_file):
+    """Braces that do not hold a valid label are left as text."""
+    content = "Keep {#} and {#:x} and {x}.\n"
+    assert run_mdx(temp_mdx_file, content) == content
